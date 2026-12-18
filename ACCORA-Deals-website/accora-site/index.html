@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACCORA Deals: compare PC game prices</title>
+<meta name="description" content="Search any PC game and compare prices across Steam, Epic, GOG, Humble and more. Browse the hottest deals and free games, and keep a watchlist.">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Settings you may want to change are in the <script> at the bottom (DISCORD_URL) ===== */
+:root{
+  --bg:#07030d; --bg2:#0e0619; --card:#140a22; --line:#2a1745;
+  --ink:#f4eeff; --mute:#a593c2; --brand:#8a1cff; --brand2:#b45cff; --hot:#ff3d8b; --free:#2ee59d;
+  --r:14px;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:900}
+h2{font-size:clamp(26px,4vw,38px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,select,input{font:inherit;color:inherit}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--brand);color:#fff;font-weight:800;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 0 24px rgba(138,28,255,.6)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line)}
+:focus-visible{outline:2px solid var(--brand2);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<style>
+nav{position:sticky;top:0;z-index:20;background:rgba(7,3,13,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:900;letter-spacing:.08em;font-size:19px}
+.brand img{height:30px;filter:drop-shadow(0 0 8px rgba(138,28,255,.7))}
+.brand span{color:var(--brand2)}
+nav .links{display:flex;gap:22px;margin-left:auto;font-weight:600;font-size:15px}
+nav .links a{text-decoration:none;color:var(--mute)}
+nav .links a:hover{color:var(--ink)}
+@media(max-width:760px){nav .links{display:none}nav .btn{margin-left:auto;padding:0 16px}}
+@media(max-width:420px){.brand{font-size:16px}nav .wrap{gap:10px}}
+</style>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="logo.png" alt="">ACCORA <span>DEALS</span></a>
+    <div class="links">
+      <a href="#search">Search</a><a href="#deals">Hot deals</a><a href="#free">Free games</a><a href="#watchlist">Watchlist</a>
+    </div>
+    <a class="btn discord-link" href="#">Join Discord</a>
+  </div>
+</nav>
+
+<!-- ================= HERO + SEARCH ================= -->
+<style>
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+  background:radial-gradient(ellipse 60% 90% at 85% 40%,rgba(138,28,255,.35),transparent 70%),
+             linear-gradient(180deg,var(--bg2),var(--bg))}
+.hero::before{content:"";position:absolute;inset:0;opacity:.35;
+  background-image:linear-gradient(rgba(140,60,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(140,60,255,.13) 1px,transparent 1px);
+  background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 80% 80% at 70% 40%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 80% 80% at 70% 40%,#000 20%,transparent 75%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:40px;align-items:center;padding-top:72px;padding-bottom:80px}
+.hero h1{font-size:clamp(36px,6vw,62px);letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--brand2);text-shadow:0 0 30px rgba(180,92,255,.5)}
+.hero p{color:var(--mute);font-size:18px;max-width:34em;margin:18px 0 28px}
+.hero-logo{justify-self:center;width:min(100%,340px);filter:drop-shadow(0 0 50px rgba(138,28,255,.75));animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px)}}
+.searchbox{position:relative;max-width:620px}
+.searchbox input{width:100%;height:60px;border-radius:16px;border:1.5px solid var(--line);background:rgba(20,10,34,.9);padding:0 20px 0 52px;font-size:17px;font-weight:600;outline:none;transition:border-color .15s,box-shadow .15s}
+.searchbox input:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(138,28,255,.25)}
+.searchbox svg{position:absolute;left:18px;top:19px;width:22px;height:22px;color:var(--mute)}
+.results{position:absolute;left:0;right:0;top:66px;z-index:10;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.results:empty{display:none}
+.results button{display:flex;align-items:center;gap:14px;width:100%;padding:10px 14px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;min-height:56px}
+.results button:last-child{border-bottom:0}
+.results button:hover,.results button.on{background:rgba(138,28,255,.16)}
+.results img{width:92px;height:34px;object-fit:cover;border-radius:6px;background:var(--line);flex:none}
+.results b{flex:1;font-weight:700}
+.results i{font-style:normal;color:var(--free);font-weight:800}
+.results .msg{padding:16px;color:var(--mute)}
+.stores-strip{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;color:var(--mute);font-size:14px;font-weight:600}
+@media(max-width:600px){.hero h1 br{display:none}}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr;padding-top:40px}.hero-logo{display:none}}
+</style>
+<header class="hero" id="top">
+  <div class="wrap" id="search">
+    <div>
+      <h1>Never pay full price <br>for a game <em>again.</em></h1>
+      <p>Search any PC game and compare prices across Steam, Epic, GOG, Humble and 20+ more stores in one place.</p>
+      <div class="searchbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search a game, e.g. Elden Ring" autocomplete="off" aria-label="Search games">
+        <div class="results" id="results" role="listbox"></div>
+      </div>
+      <div class="stores-strip"><span>Steam</span><span>Epic Games</span><span>GOG</span><span>Humble</span><span>Fanatical</span><span>Green Man Gaming</span><span>+ more</span></div>
+    </div>
+    <img class="hero-logo" src="logo.png" alt="ACCORA logo">
+  </div>
+</header>
+
+<!-- ================= GAME DETAIL (modal) ================= -->
+<style>
+dialog{width:min(720px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.7)}
+dialog::backdrop{background:rgba(5,2,10,.75);backdrop-filter:blur(4px)}
+.gd-head{position:relative;aspect-ratio:460/215;background:var(--line)}
+.gd-head img{width:100%;height:100%;object-fit:cover}
+.gd-head::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,var(--card))}
+.gd-close{position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.6);font-size:22px;cursor:pointer}
+.gd-body{padding:0 24px 24px;margin-top:-30px;position:relative}
+.gd-body h3{font-size:28px}
+.gd-best{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:10px 0 18px;color:var(--mute)}
+.gd-best strong{font-size:34px;color:var(--free);font-weight:900}
+.prow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.prow img{width:22px;height:22px;flex:none}
+.prow .s{flex:1;font-weight:700}
+.prow s{color:var(--mute);font-size:14px}
+.prow .pct{background:var(--hot);color:#fff;font-weight:800;font-size:13px;padding:2px 8px;border-radius:999px}
+.prow .p{font-weight:900;min-width:70px;text-align:right}
+.prow .btn{min-height:38px;padding:0 14px;font-size:14px}
+.gd-low{margin-top:14px;padding:14px 16px;border-radius:12px;background:rgba(138,28,255,.12);border:1px solid var(--line);font-size:15px}
+.gd-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media(max-width:520px){.prow{flex-wrap:wrap}.prow .s{flex-basis:60%}.prow .p{text-align:left;min-width:0}}
+</style>
+<style>
+.visits{position:fixed;left:16px;bottom:16px;z-index:40;display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:14px;
+  background:rgba(14,6,25,.88);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:13px;font-weight:600;color:var(--mute)}
+.visits span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.visits b{color:var(--ink);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.visits i{width:8px;height:8px;border-radius:50%;background:var(--brand2);box-shadow:0 0 8px var(--brand2)}
+.visits i.ret{background:var(--free);box-shadow:0 0 8px var(--free)}
+@media(max-width:600px){.visits{left:10px;bottom:10px;padding:8px 12px;gap:10px;font-size:12px}.visits b{font-size:13px}}
+</style>
+<div class="visits" id="visits" hidden aria-label="Visitor stats">
+  <span><i></i><b id="vNew">0</b> new users</span>
+  <span><i class="ret"></i><b id="vRet">0</b> returning</span>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="detail" aria-label="Game prices"><div id="detailBody"></div></dialog>
+
+<!-- ================= HOT DEALS ================= -->
+<style>
+section{padding:72px 0}
+.sec-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:26px}
+.sec-head p{color:var(--mute);margin:8px 0 0}
+.filters{display:flex;flex-wrap:wrap;gap:10px}
+.filters select,.filters input{height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;font-weight:600}
+.filters input{width:120px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+.card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;text-align:left;padding:0}
+.card:hover{transform:translateY(-4px);border-color:var(--brand);box-shadow:0 12px 34px rgba(138,28,255,.28)}
+.card .img{aspect-ratio:460/215;background:var(--line)}
+.card .img img{width:100%;height:100%;object-fit:cover}
+.card .badge{position:absolute;top:10px;left:10px;background:var(--hot);color:#fff;font-weight:900;font-size:14px;padding:4px 10px;border-radius:999px;box-shadow:0 4px 14px rgba(255,61,139,.45)}
+.card .badge.free{background:var(--free);color:#04140d}
+.card .info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-size:16px;font-weight:800;line-height:1.25}
+.card .meta{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px;font-weight:600}
+.card .meta img{width:16px;height:16px}
+.card .price{display:flex;align-items:baseline;gap:8px;margin-top:auto;padding-top:6px}
+.card .price b{font-size:22px;font-weight:900}
+.card .price s{color:var(--mute);font-size:14px}
+.card .go{text-decoration:none}
+.card .go::after{content:"";position:absolute;inset:0;z-index:1}
+.card-foot{display:flex;align-items:center;gap:8px;margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+.card .get{flex:1;font-size:13px;font-weight:800;color:var(--brand2)}
+.card:hover .get{color:var(--ink)}
+.card .cmp{position:relative;z-index:2;min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-size:13px;font-weight:700;cursor:pointer}
+.card .cmp:hover{border-color:var(--brand)}
+.card .star{position:relative;z-index:2;width:40px;height:36px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-size:18px;line-height:1;cursor:pointer;color:var(--mute);flex:none}
+.card .star:hover{border-color:var(--brand);color:var(--ink)}
+.card .star.on{color:#ffd23f;border-color:#ffd23f}
+.toast{position:fixed;left:50%;bottom:24px;z-index:50;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--card);border:1px solid var(--brand);color:var(--ink);font-weight:700;padding:12px 20px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.toast{bottom:70px}}
+.card .rating{margin-left:auto;font-size:12px;text-align:right;line-height:1.2}
+.skel{height:280px;border-radius:var(--r);background:linear-gradient(90deg,var(--card),#1d1030,var(--card));background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.more{display:flex;justify-content:center;margin-top:28px}
+.empty{grid-column:1/-1;padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:var(--r)}
+</style>
+<section id="deals">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><h2>🔥 Hot deals</h2><p>The best discounts right now, updated live.</p></div>
+      <div class="filters">
+        <select id="fStore" aria-label="Store"><option value="">All stores</option></select>
+        <select id="fSort" aria-label="Sort by">
+          <option value="Deal Rating">Best deals</option><option value="Savings">Biggest discount</option>
+          <option value="Price">Lowest price</option><option value="Reviews">Best reviewed</option>
+          <option value="Metacritic">Metacritic</option><option value="Recent">Newest</option>
+        </select>
+        <input id="fMax" type="number" min="0" step="1" placeholder="Max $" aria-label="Maximum price">
+        <select id="fAAA" aria-label="Game type"><option value="">All games</option><option value="1">AAA only</option></select>
+      </div>
+    </div>
+    <div class="grid" id="dealGrid"></div>
+    <div class="more"><button class="btn ghost" id="loadMore">Load more deals</button></div>
+  </div>
+</section>
+
+<!-- ================= FREE GAMES ================= -->
+<style>
+#free{background:linear-gradient(180deg,var(--bg),#0a1410 50%,var(--bg));border-block:1px solid var(--line)}
+#free h2 span{color:var(--free)}
+</style>
+<section id="free">
+  <div class="wrap">
+    <div class="sec-head"><div><h2><span>FREE</span> to keep</h2><p>Grab these before the giveaway ends. Once claimed, they're yours forever.</p></div></div>
+    <div class="grid" id="freeGrid"></div>
+  </div>
+</section>
+
+<!-- ================= WATCHLIST ================= -->
+<style>
+.wl{display:flex;flex-direction:column;gap:10px}
+.wl-row{display:flex;align-items:center;gap:14px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.wl-row img{width:120px;height:56px;object-fit:cover;border-radius:8px;flex:none;background:var(--line)}
+.wl-row .t{flex:1}
+.wl-row .t b{display:block;font-weight:800}
+.wl-row .t small{color:var(--mute)}
+.wl-row .now{font-weight:900;font-size:20px;text-align:right}
+.down{color:var(--free)}.up{color:var(--hot)}
+.wl-row .x{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer;font-size:18px;flex:none}
+.wl-row .view{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+@media(max-width:560px){.wl-row img{width:72px;height:40px}.wl-row .now{font-size:16px}}
+</style>
+<section id="watchlist">
+  <div class="wrap">
+    <div class="sec-head"><div><h2>⭐ Your watchlist</h2><p>Saved in this browser. Prices refresh every time you visit, so you can see what dropped.</p></div></div>
+    <div class="wl" id="wl"></div>
+  </div>
+</section>
+
+<!-- ================= DISCORD CTA ================= -->
+<style>
+.cta{padding:0 0 80px}
+.cta .box{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding:44px;border-radius:24px;border:1px solid var(--brand);
+  background:radial-gradient(ellipse 60% 120% at 100% 50%,rgba(138,28,255,.45),transparent 70%),var(--card)}
+.cta h2{font-size:clamp(26px,4vw,40px)}
+.cta p{color:var(--mute);margin:10px 0 0;max-width:40em}
+.cta code{background:rgba(138,28,255,.2);padding:2px 8px;border-radius:6px;color:var(--ink);font-weight:700}
+.cta .btn{min-height:54px;font-size:17px;padding:0 28px}
+@media(max-width:700px){.cta .box{grid-template-columns:1fr;padding:28px}}
+</style>
+<div class="cta">
+  <div class="wrap">
+    <div class="box">
+      <div>
+        <h2>Get pinged when prices drop.</h2>
+        <p>Join the ACCORA Discord and use <code>/track</code> on any game. Our bot DMs you the moment it hits your target price, and <code>#game-deals</code> posts the hottest sales and free games every hour.</p>
+      </div>
+      <a class="btn discord-link" href="#">Join the Discord</a>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FOOTER ================= -->
+<style>
+footer{border-top:1px solid var(--line);padding:32px 0 84px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+footer a{color:var(--brand2)}
+</style>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="logo.png" alt="">ACCORA <span>DEALS</span></a>
+    <div>Prices in USD, provided by <a href="https://www.cheapshark.com" target="_blank" rel="noopener">CheapShark</a>. Store links may be affiliate links. ACCORA isn't affiliated with any store. Visits are counted anonymously. We store a scrambled code, never your IP address.</div>
+  </div>
+</footer>
+
+<script>
+{
+/* ===================== SETTINGS ===================== */
+const DISCORD_URL = "https://discord.gg/your-invite";   // <- put your Discord invite link here
+/* ==================================================== */
+
+const API = "https://www.cheapshark.com/api/1.0";
+const SITE = "https://www.cheapshark.com";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => (+n <= 0.0001 ? "FREE" : "$" + (+n).toFixed(2));
+const dealUrl = id => `${SITE}/redirect?dealID=${encodeURIComponent(id)}`;
+/* Link straight to the store. Steam gets its real store page; other stores go through the
+   price provider's link, which forwards instantly to that store's exact product page. */
+const STEAM_STORE_ID = "1";
+const storeUrl = (storeID, steamAppID, dealID) =>
+  String(storeID) === STEAM_STORE_ID && steamAppID && steamAppID !== "0"
+    ? `https://store.steampowered.com/app/${encodeURIComponent(steamAppID)}/`
+    : dealUrl(dealID);
+/* Keep only the cheapest store for each game */
+function cheapestPerGame(deals, seen = new Set()) {
+  const best = new Map();
+  for (const d of deals) {
+    if (seen.has(d.gameID)) continue;
+    const cur = best.get(d.gameID);
+    if (!cur || +d.salePrice < +cur.salePrice) best.set(d.gameID, d);
+  }
+  const out = [...best.values()];
+  out.forEach(d => seen.add(d.gameID));
+  return out;
+}
+const steamImg = (appId, thumb) => appId ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${encodeURIComponent(appId)}/header.jpg` : thumb;
+const imgTag = (appId, thumb, alt = "") =>
+  `<img loading="lazy" src="${esc(steamImg(appId, thumb) || "")}" data-fallback="${esc(thumb || "")}" alt="${esc(alt)}" onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){this.src=this.dataset.fallback}else{this.style.visibility='hidden'}">`;
+
+document.querySelectorAll(".discord-link").forEach(a => { a.href = DISCORD_URL; a.target = "_blank"; a.rel = "noopener"; });
+
+async function api(path, params = {}) {
+  const url = new URL(API + path);
+  Object.entries(params).forEach(([k, v]) => v !== "" && v != null && url.searchParams.set(k, v));
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+/* ---------- stores ---------- */
+let stores = {};
+const storeName = id => stores[id]?.name || "Store";
+const storeIcon = id => stores[id]?.icon ? `<img src="${esc(stores[id].icon)}" alt="">` : "";
+async function loadStores() {
+  try {
+    const list = await api("/stores");
+    list.filter(s => s.isActive).forEach(s => stores[s.storeID] = { name: s.storeName, icon: SITE + s.images.icon });
+    $("#fStore").insertAdjacentHTML("beforeend",
+      Object.entries(stores).sort((a, b) => a[1].name.localeCompare(b[1].name))
+        .map(([id, s]) => `<option value="${esc(id)}">${esc(s.name)}</option>`).join(""));
+  } catch (e) { /* names fall back to "Store" */ }
+}
+
+/* ---------- watchlist (localStorage) ---------- */
+const WL_KEY = "accora-watchlist";
+function wlGet() { try { return JSON.parse(localStorage.getItem(WL_KEY)) || []; } catch { return []; } }
+function wlSet(list) { try { localStorage.setItem(WL_KEY, JSON.stringify(list)); } catch {} }
+const wlHas = id => wlGet().some(g => g.id === String(id));
+
+/* ---------- deal cards ---------- */
+function card(d) {
+  const free = +d.salePrice <= 0.0001;
+  const pct = Math.round(+d.savings);
+  const url = storeUrl(d.storeID, d.steamAppID, d.dealID);
+  return `<div class="card">
+    <div class="img">${imgTag(d.steamAppID, d.thumb, d.title)}</div>
+    ${free ? `<span class="badge free">FREE</span>` : pct > 0 ? `<span class="badge">-${pct}%</span>` : ""}
+    <div class="info">
+      <h3><a class="go" href="${esc(url)}" target="_blank" rel="noopener">${esc(d.title)}</a></h3>
+      <div class="meta">${storeIcon(d.storeID)}${esc(storeName(d.storeID))}${d.steamRatingText ? `<span class="rating">${esc(d.steamRatingText)}</span>` : ""}</div>
+      <div class="price"><b>${money(d.salePrice)}</b>${+d.normalPrice > +d.salePrice ? `<s>${money(d.normalPrice)}</s>` : ""}</div>
+      <div class="card-foot"><span class="get">${free ? "Claim" : "Get it"} on ${esc(storeName(d.storeID))} →</span>
+        <button class="cmp" data-game="${esc(d.gameID)}">Compare</button>
+        <button class="star${wlHas(d.gameID) ? " on" : ""}" data-star="${esc(d.gameID)}" data-title="${esc(d.title)}"
+          data-app="${esc(d.steamAppID || "")}" data-thumb="${esc(d.thumb || "")}" data-price="${esc(d.salePrice)}"
+          aria-label="Add ${esc(d.title)} to watchlist" title="Add to watchlist">${wlHas(d.gameID) ? "★" : "☆"}</button></div>
+    </div></div>`;
+}
+const skeletons = n => Array.from({ length: n }, () => `<div class="skel"></div>`).join("");
+const errorBox = msg => `<div class="empty">${esc(msg)}</div>`;
+
+/* ---------- hot deals ---------- */
+let page = 0, seenGames = new Set();
+async function loadDeals(reset = true) {
+  const grid = $("#dealGrid");
+  if (reset) { page = 0; seenGames = new Set(); grid.innerHTML = skeletons(8); }
+  const btn = $("#loadMore"); btn.disabled = true; btn.textContent = "Loading…";
+  try {
+    const deals = await api("/deals", {
+      pageNumber: page, pageSize: 24, onSale: 1, sortBy: $("#fSort").value,
+      storeID: $("#fStore").value, upperPrice: $("#fMax").value, AAA: $("#fAAA").value
+    });
+    const html = cheapestPerGame(deals, seenGames).map(card).join("");
+    if (reset) grid.innerHTML = html || errorBox("No deals match those filters. Try widening them.");
+    else grid.insertAdjacentHTML("beforeend", html);
+    btn.hidden = deals.length < 24;
+  } catch (e) {
+    if (reset) grid.innerHTML = errorBox("Couldn't load deals right now. Please refresh in a minute.");
+  }
+  btn.disabled = false; btn.textContent = "Load more deals";
+}
+$("#loadMore").addEventListener("click", () => { page++; loadDeals(false); });
+["#fStore", "#fSort", "#fAAA"].forEach(s => $(s).addEventListener("change", () => loadDeals()));
+let maxTimer; $("#fMax").addEventListener("input", () => { clearTimeout(maxTimer); maxTimer = setTimeout(loadDeals, 500); });
+
+/* ---------- free games ---------- */
+async function loadFree() {
+  const grid = $("#freeGrid"); grid.innerHTML = skeletons(4);
+  try {
+    const deals = (await api("/deals", { upperPrice: 0, sortBy: "Recent", pageSize: 30 })).filter(d => +d.normalPrice > 0);
+    grid.innerHTML = cheapestPerGame(deals).map(card).join("") || errorBox("No free games right now. Check back soon!");
+  } catch { grid.innerHTML = errorBox("Couldn't load free games right now."); }
+}
+
+/* ---------- search ---------- */
+const q = $("#q"), results = $("#results");
+let searchTimer, searchSeq = 0, active = -1;
+q.addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  const term = q.value.trim();
+  if (term.length < 2) { results.innerHTML = ""; return; }
+  searchTimer = setTimeout(async () => {
+    const seq = ++searchSeq;
+    results.innerHTML = `<div class="msg">Searching…</div>`;
+    try {
+      const games = await api("/games", { title: term, limit: 8 });
+      if (seq !== searchSeq) return;
+      active = -1;
+      results.innerHTML = games.length ? games.map(g => `<button role="option" data-game="${esc(g.gameID)}">
+          ${imgTag(g.steamAppID, g.thumb)}<b>${esc(g.external)}</b><i>from ${money(g.cheapest)}</i></button>`).join("")
+        : `<div class="msg">No games found for “${esc(term)}”.</div>`;
+    } catch { if (seq === searchSeq) results.innerHTML = `<div class="msg">Search is unavailable right now.</div>`; }
+  }, 300);
+});
+q.addEventListener("keydown", e => {
+  const items = [...results.querySelectorAll("button")];
+  if (!items.length) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    active = (active + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+    items.forEach((b, i) => b.classList.toggle("on", i === active));
+  } else if (e.key === "Enter") {
+    e.preventDefault(); (items[active] || items[0]).click();
+  } else if (e.key === "Escape") { results.innerHTML = ""; }
+});
+document.addEventListener("click", e => { if (!e.target.closest(".searchbox")) results.innerHTML = ""; });
+
+/* ---------- game detail ---------- */
+const dlg = $("#detail"), body = $("#detailBody");
+let current = null;
+async function openGame(id) {
+  results.innerHTML = "";
+  body.innerHTML = `<div style="padding:60px;text-align:center;color:var(--mute)">Loading prices…</div>`;
+  if (!dlg.open) dlg.showModal();
+  try {
+    const g = await api("/games", { id });
+    const deals = g.deals.filter(d => !Object.keys(stores).length || stores[d.storeID]).sort((a, b) => a.price - b.price);
+    const best = deals[0];
+    current = { id: String(id), title: g.info.title, appId: g.info.steamAppID, thumb: g.info.thumb, price: best ? +best.price : null };
+    const low = g.cheapestPriceEver;
+    const lowDate = low?.date ? new Date(low.date * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
+    body.innerHTML = `
+      <div class="gd-head">${imgTag(g.info.steamAppID, g.info.thumb, g.info.title)}<button class="gd-close" id="close" aria-label="Close">×</button></div>
+      <div class="gd-body">
+        <h3>${esc(g.info.title)}</h3>
+        ${best ? `<div class="gd-best"><strong>${money(best.price)}</strong><span>best price, at ${esc(storeName(best.storeID))}</span>
+            <a class="btn" style="margin-left:auto" href="${esc(storeUrl(best.storeID, g.info.steamAppID, best.dealID))}" target="_blank" rel="noopener">Get it on ${esc(storeName(best.storeID))} →</a></div>` : `<p class="gd-best">Not on sale at any store right now.</p>`}
+        ${deals.map(d => `<div class="prow">${storeIcon(d.storeID)}<span class="s">${esc(storeName(d.storeID))}</span>
+            ${+d.savings >= 1 ? `<span class="pct">-${Math.round(+d.savings)}%</span><s>${money(d.retailPrice)}</s>` : ""}
+            <span class="p">${money(d.price)}</span>
+            <a class="btn" href="${esc(storeUrl(d.storeID, g.info.steamAppID, d.dealID))}" target="_blank" rel="noopener">Buy</a></div>`).join("")}
+        ${low ? `<div class="gd-low">📉 Lowest price ever: <b>${money(low.price)}</b>${lowDate ? ` on ${esc(lowDate)}` : ""}${best && +best.price <= +low.price ? " <b class='down'>· It's at its all-time low right now!</b>" : ""}</div>` : ""}
+        <div class="gd-actions">
+          <button class="btn" id="wlBtn">${wlHas(id) ? "✓ On your watchlist" : "⭐ Add to watchlist"}</button>
+          <a class="btn ghost discord-link" href="${esc(DISCORD_URL)}" target="_blank" rel="noopener">Get Discord alerts</a>
+        </div>
+      </div>`;
+  } catch {
+    body.innerHTML = `<div style="padding:50px;text-align:center"><p>Couldn't load prices for this game.</p><button class="btn" id="close">Close</button></div>`;
+  }
+}
+body.addEventListener("click", e => {
+  if (e.target.closest("#close")) dlg.close();
+  if (e.target.closest("#wlBtn") && current) {
+    let list = wlGet();
+    if (list.some(g => g.id === current.id)) list = list.filter(g => g.id !== current.id);
+    else list.unshift({ ...current, saved: current.price, savedAt: Date.now() });
+    wlSet(list); syncStars();
+    e.target.closest("#wlBtn").textContent = wlHas(current.id) ? "✓ On your watchlist" : "⭐ Add to watchlist";
+    renderWatchlist();
+  }
+});
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-game]");
+  if (el && !e.target.closest("a")) openGame(el.dataset.game);
+});
+
+/* ---------- ⭐ button on deal cards ---------- */
+let toastTimer;
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+function syncStars() {
+  document.querySelectorAll("[data-star]").forEach(b => {
+    const on = wlHas(b.dataset.star);
+    b.classList.toggle("on", on); b.textContent = on ? "★" : "☆";
+    b.title = on ? "Remove from watchlist" : "Add to watchlist";
+  });
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-star]");
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const id = b.dataset.star;
+  let list = wlGet();
+  if (list.some(g => g.id === id)) {
+    list = list.filter(g => g.id !== id); toast("Removed from your watchlist");
+  } else {
+    const price = +b.dataset.price;
+    list.unshift({ id, title: b.dataset.title, appId: b.dataset.app || null, thumb: b.dataset.thumb, price, saved: price, savedAt: Date.now() });
+    toast("⭐ Added to your watchlist");
+  }
+  wlSet(list); syncStars(); renderWatchlist();
+}, true);
+
+/* ---------- watchlist render + live refresh ---------- */
+function renderWatchlist() {
+  const list = wlGet(), box = $("#wl");
+  if (!list.length) { box.innerHTML = errorBox("Nothing here yet. Open any game and tap “Add to watchlist”."); return; }
+  box.innerHTML = list.map(g => {
+    const diff = g.price != null && g.saved != null ? g.price - g.saved : 0;
+    const change = diff < -0.009 ? `<small class="down">▼ ${money(-diff)} since you saved it</small>`
+                 : diff > 0.009 ? `<small class="up">▲ ${money(diff)} since you saved it</small>`
+                 : `<small>Saved at ${g.saved != null ? money(g.saved) : "n/a"}</small>`;
+    return `<div class="wl-row">
+      <button class="view" data-game="${esc(g.id)}">${imgTag(g.appId, g.thumb, g.title)}</button>
+      <div class="t"><b>${esc(g.title)}</b>${change}</div>
+      <div class="now ${diff < -0.009 ? "down" : ""}">${g.price != null ? money(g.price) : "n/a"}</div>
+      <button class="x" data-remove="${esc(g.id)}" aria-label="Remove ${esc(g.title)}">✕</button></div>`;
+  }).join("");
+}
+$("#wl").addEventListener("click", e => {
+  const id = e.target.closest("[data-remove]")?.dataset.remove;
+  if (id) { wlSet(wlGet().filter(g => g.id !== id)); renderWatchlist(); syncStars(); }
+});
+async function refreshWatchlist() {
+  const list = wlGet(); if (!list.length) return;
+  try {
+    const data = await api("/games", { ids: list.slice(0, 25).map(g => g.id).join(",") });
+    list.forEach(g => {
+      const deals = data[g.id]?.deals || [];
+      if (deals.length) g.price = Math.min(...deals.map(d => +d.price));
+    });
+    wlSet(list); renderWatchlist();
+  } catch {}
+}
+
+/* ---------- visitor counter (bottom left) ---------- */
+async function countVisit() {
+  try {
+    const r = await fetch("/api/visit", { method: "POST" });
+    const d = await r.json();
+    if (!d.configured) return;              // database not connected yet: stay hidden
+    const fmt = n => Number(n || 0).toLocaleString();
+    $("#vNew").textContent = fmt(d.newUsers);
+    $("#vRet").textContent = fmt(d.returningUsers);
+    $("#visits").hidden = false;
+  } catch {}
+}
+
+/* ---------- start ---------- */
+renderWatchlist();
+loadStores().then(() => { loadDeals(); loadFree(); refreshWatchlist(); });
+countVisit();
+}
+</script>
+</body>
+</html>
